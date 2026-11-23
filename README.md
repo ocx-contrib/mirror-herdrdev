@@ -107,6 +107,20 @@ write|read|edit` through a private core (`HC_SESSION`, scratch state, and on
 Unix a short `HC_SOCKET` because scratch paths overflow the 107-byte socket
 limit) and stops that core before asserting.
 
+### Self-update is pinned off
+
+Both `herdr-app` and `herdr-core` replace themselves in place from
+`releases.herdr.dev` — the app on its own (hourly check, swap on quit, then
+`hc update`), the core on `herdr-core update`. Inside OCX that rewrites a
+content-addressed layer behind a digest pin. Upstream has no switch for it, so
+their `metadata*.json` set `HERDR_RELEASES_URL` to an unresolvable
+`.invalid` host: every release lookup fails and nothing is staged. The core's
+smoke test asserts `herdr-core update` fails against that host, with the
+variable arriving from the composed package env.
+`herdr-core update --from <file>` is not covered, and neither is an executable
+started outside the OCX environment. `herdr` only notifies; `herdr update` is
+an explicit command.
+
 ## Editing
 
 Change the **spec**, never the generated workflow YAML. `verify-generated.yml`

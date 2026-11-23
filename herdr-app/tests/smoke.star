@@ -108,4 +108,6 @@ expect.matches(r_throws.stderr, r"main\.js[^\n]*:3:\d+")
 r_empty = ocx.run(APP, "check", "mods/empty", env = ENV)
 expect.eq(r_empty.exit_code, 1)
 
-# No Tier 4: metadata declares PATH only, already proven by Tier 1.
+# No Tier 4: besides PATH (proven by Tier 1) metadata pins HERDR_RELEASES_URL
+# to an unresolvable host to switch the in-app updater off. That updater only
+# runs inside the window's event loop, so nothing headless can assert it.

@@ -55,6 +55,9 @@ Linux and macOS); `HERDR_CONFIG_PATH` overrides the file location.
 `herdr --default-config` prints a fully commented default to start from and
 `herdr config check` validates one without launching anything.
 
+herdr checks for a newer release in the background and shows a notice;
+`version_check = false` under `[update]` turns that off.
+
 ## Links
 
 - [herdr on GitHub](https://github.com/herdrdev/herdr)

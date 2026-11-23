@@ -9,6 +9,13 @@
       "required": true,
       "value": "${installPath}",
       "visibility": "public"
+    },
+    {
+      "key": "HERDR_RELEASES_URL",
+      "type": "constant",
+      "required": true,
+      "value": "https://updates-disabled.invalid",
+      "visibility": "public"
     }
   ]
 }

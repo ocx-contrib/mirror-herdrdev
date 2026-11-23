@@ -27,8 +27,8 @@
 #
 # WHAT THIS DOES NOT REACH, stated so the green is not read as more than it is:
 # terminals/PTYs (the Windows ConPTY `conpty/` sibling included), the holder
-# processes, remote machines and the update path. A bundle with a broken PTY
-# layer still passes here.
+# processes and remote machines. A bundle with a broken PTY layer still passes
+# here.
 #
 # Executable is `herdr-core` (`hc X.Y.Z` is what it prints for --version —
 # upstream's installer adds an `hc` symlink that this package deliberately does
@@ -73,6 +73,15 @@ r_edit_bad = ocx.run(EXE, "file", "edit", "--old", "absent-text", "--new", "x", 
 r_read3 = ocx.run(EXE, "file", "read", NOTE, env = ENV)
 r_missing = ocx.run(EXE, "file", "read", ocx.scratch_root + "/no-such-file", env = ENV)
 
+# update: metadata.json pins HERDR_RELEASES_URL to an unresolvable host so
+# `herdr-core update` cannot swap the executable inside the content-addressed
+# store. Nothing here sets the variable — it reaches the child from the
+# composed package env, so this exercises the metadata wiring itself. Were it
+# missing, or a future release deaf to it, this would update for real and
+# exit 0.
+r_update = ocx.run(EXE, "update", env = ENV)
+r_version_after = ocx.run(EXE, "--version", env = ENV)
+
 # Last: stop the core the first call started.
 r_stop = ocx.run(EXE, "server", "stop", env = ENV)
 
@@ -108,6 +117,15 @@ expect.ne(r_edit_bad.exit_code, 0)
 expect.ok(r_read3)
 expect.eq(r_read3.stdout.strip(), "hello there")
 expect.ne(r_missing.exit_code, 0)
+
+# ─── Tier 3c: self-update is off ────────────────────────────────────────────
+#
+# The host name is this package's own token, not upstream prose: seeing it in
+# the error proves the lookup went to the pinned URL rather than failing for
+# some other reason.
+expect.ne(r_update.exit_code, 0)
+expect.contains(r_update.stderr, "updates-disabled.invalid")
+expect.eq(r_version_after.stdout.strip(), r_version.stdout.strip())
 
 # ─── Tier 4: the core went away cleanly ─────────────────────────────────────
 expect.ok(r_stop)
