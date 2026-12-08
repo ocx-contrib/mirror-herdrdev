@@ -112,11 +112,21 @@ limit) and stops that core before asserting.
 Both `herdr-app` and `herdr-core` replace themselves in place from
 `releases.herdr.dev` — the app on its own (hourly check, swap on quit, then
 `hc update`), the core on `herdr-core update`. Inside OCX that rewrites a
-content-addressed layer behind a digest pin. Upstream has no switch for it, so
-their `metadata*.json` set `HERDR_RELEASES_URL` to an unresolvable
-`.invalid` host: every release lookup fails and nothing is staged. The core's
-smoke test asserts `herdr-core update` fails against that host, with the
-variable arriving from the composed package env.
+content-addressed layer behind a digest pin, so each package's
+`metadata*.json` switches it off.
+
+`herdr-app` sets `HERDR_APP_NO_UPDATE=1`, upstream's switch for package
+managers ([herdrdev/herdr-app#207](https://github.com/herdrdev/herdr-app/issues/207)).
+The app reads it from 0.1.21 on: no check, no download, no swap, and no
+`hc update` started by the app. Versions 0.1.6 to 0.1.20 ignore that variable
+and were published with the `HERDR_RELEASES_URL` pin described below. Never
+run `patch-herdr-app` with a `min_version` below 0.1.21: it would replace
+their metadata and switch their updater back on.
+
+`herdr-core` has no such switch, so its metadata sets `HERDR_RELEASES_URL` to
+an unresolvable `.invalid` host: every release lookup fails and nothing is
+staged. Its smoke test asserts `herdr-core update` fails against that host,
+with the variable arriving from the composed package env.
 `herdr-core update --from <file>` is not covered, and neither is an executable
 started outside the OCX environment. `herdr` only notifies; `herdr update` is
 an explicit command.

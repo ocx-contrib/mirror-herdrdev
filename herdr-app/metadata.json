@@ -11,10 +11,10 @@
       "visibility": "public"
     },
     {
-      "key": "HERDR_RELEASES_URL",
+      "key": "HERDR_APP_NO_UPDATE",
       "type": "constant",
       "required": true,
-      "value": "https://updates-disabled.invalid",
+      "value": "1",
       "visibility": "public"
     }
   ]
